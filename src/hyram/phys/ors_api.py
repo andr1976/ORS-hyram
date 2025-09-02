@@ -588,9 +588,7 @@ def run_jet_plume(sheet_name, filename=None):
 # Calculate unconfined over pressure
 
 if __name__ == "__main__":
-    release_fluid = phys_api.create_fluid(
-        "CO2", temp=288, pres=10e6, phase="none"  # K  # Pa
-    )
+    release_fluid = phys_api.create_fluid("H2", temp=288, pres=38e6, phase="none")
 
     ambient_fluid = phys_api.create_fluid("AIR", temp=288, pres=101325)  # K  # Pa
     leak_diam = 0.01  # m

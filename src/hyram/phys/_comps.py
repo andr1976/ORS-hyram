@@ -234,7 +234,7 @@ class Source(object):
 
     """
 
-    def __init__(self, V, fluid):
+    def __init__(self, V, fluid, phase=None):
         """
         Initializes source based on the volume and the fluid object in the source (tank)
 
@@ -253,6 +253,7 @@ class Source(object):
         self.fluid = fluid
         self.V = V
         self.m = self.mass = fluid.rho * V
+        self.phase = phase  # 'liquid' or 'gas' if you want to force a phase
 
     @classmethod
     def fromMass(cls, m, fluid):
@@ -334,7 +335,15 @@ class Source(object):
         fluid = copy.copy(self.fluid)
         fluid.update(T=T, rho=rho)
         throat = orifice.flow(fluid, ambient_P)
-        h = therm.get_property("H", T=fluid.T, D=fluid.rho)
+        if self.phase == None:
+            h = therm.get_property("H", T=fluid.T, D=fluid.rho)
+        elif self.phase == "liquid":
+            h = therm.get_property("H", T=fluid.T, Q=0)
+        elif self.phase == "gas":
+            h = therm.get_property("H", T=fluid.T, Q=1)
+        else:
+            raise ValueError("phase must be None, 'liquid', or 'gas'")
+
         # u = therm.get_property("U", T=fluid.T, D=fluid.rho)
         dm_dt = -orifice.mdot(throat)
         du_dt = 1 / m * (heat_flux + (h - U) * dm_dt)
