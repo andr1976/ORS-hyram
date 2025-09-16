@@ -20,7 +20,7 @@ fluid = Fluid(species=rel_species, P=pressure, rho=rho)
 
 orifice = Orifice(orifice_diameter, discharge_coeff)
 source = Source(tank_volume, fluid, phase="gas")
-calc_flowrate, _, calc_time, sol = source.empty(orifice, t_empty=325)
+calc_flowrate, _, calc_time, sol = source.empty(orifice, t_empty=1000)
 
 fig = source.plot_time_to_empty()
 fig.tight_layout()

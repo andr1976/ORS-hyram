@@ -17,6 +17,7 @@ from scipy import integrate, optimize
 from ._therm import CoolPropWrapper
 from ..utilities.custom_warnings import PhysicsWarning
 from ..utilities import misc_utils
+from CoolProp.CoolProp import PropsSI
 
 
 class Fluid:
@@ -332,14 +333,22 @@ class Source(object):
         m, U = float(m), float(U)
         rho = m / Vol
         T = therm.get_property("T", U=U, D=np.round(rho, 10))
-        fluid = copy.copy(self.fluid)
-        fluid.update(T=T, rho=rho)
-        throat = orifice.flow(fluid, ambient_P)
         if self.phase == None:
+            fluid = copy.copy(self.fluid)
+            fluid.update(T=T, rho=rho)
+            throat = orifice.flow(fluid, ambient_P)
             h = therm.get_property("H", T=fluid.T, D=fluid.rho)
         elif self.phase == "liquid":
+            fluid = copy.copy(self.fluid)
+            rho = PropsSI("D", "T", T, "Q", 0, fluid.species)
+            fluid.update(T=T, rho=rho)
+            throat = orifice.flow(fluid, ambient_P)
             h = therm.get_property("H", T=fluid.T, Q=0)
         elif self.phase == "gas":
+            fluid = copy.copy(self.fluid)
+            rho = PropsSI("D", "T", T, "Q", 1, fluid.species)
+            fluid.update(T=T, rho=rho)
+            throat = orifice.flow(fluid, ambient_P)
             h = therm.get_property("H", T=fluid.T, Q=1)
         else:
             raise ValueError("phase must be None, 'liquid', or 'gas'")
@@ -407,9 +416,18 @@ class Source(object):
             T = therm.get_property("T", U=y[1], D=np.round(rho, 10))
             fluid = copy.copy(self.fluid)
             fluid.update(T=T, rho=rho)
-            throat = orifice.flow(fluid, ambient_P)
             fluid_list.append(fluid)
             pres.append(fluid.P)
+            if self.phase == "liquid":
+                rho = PropsSI("D", "T", T, "Q", 0, fluid.species)
+                fluid.update(T=T, rho=rho)
+            elif self.phase == "gas":
+                rho = PropsSI("D", "T", T, "Q", 1, fluid.species)
+                fluid.update(T=T, rho=rho)
+            else:
+                fluid.update(T=T, rho=rho)
+
+            throat = orifice.flow(fluid, ambient_P)
             mdot.append(orifice.mdot(throat))
             times.append(t)
             sol.append([y[0], y[1]])
